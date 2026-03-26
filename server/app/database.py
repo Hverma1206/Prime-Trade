@@ -1,6 +1,7 @@
 import os
 from typing import AsyncGenerator
 
+from fastapi import HTTPException, status
 from motor.motor_asyncio import AsyncIOMotorClient, AsyncIOMotorDatabase
 from pymongo.errors import PyMongoError
 from dotenv import load_dotenv
@@ -44,4 +45,9 @@ async def close_mongo_connection() -> None:
 
 
 async def get_db() -> AsyncGenerator[AsyncIOMotorDatabase, None]:
+    if db is None:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Database unavailable. Check MongoDB connection and backend startup logs.",
+        )
     yield db

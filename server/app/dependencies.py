@@ -1,5 +1,8 @@
+from datetime import datetime
+
 from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
+from bson.errors import InvalidId
 from motor.motor_asyncio import AsyncIOMotorDatabase
 from bson import ObjectId
 
@@ -25,14 +28,22 @@ async def get_current_user(
         user_id = payload.get("sub")
         if user_id is None:
             raise credentials_exception
-    except (ValueError, TypeError):
+        object_id = ObjectId(str(user_id))
+    except (InvalidId, ValueError, TypeError):
         raise credentials_exception
 
-    user_doc = await db.users.find_one({"_id": ObjectId(user_id)})
+    user_doc = await db.users.find_one({"_id": object_id})
     if not user_doc or not user_doc.get("is_active"):
         raise credentials_exception
-    
-    user = User(**user_doc)
+
+    user = User(
+        _id=str(user_doc.get("_id")),
+        email=user_doc.get("email", ""),
+        hashed_password=user_doc.get("hashed_password", ""),
+        role=user_doc.get("role", RoleEnum.user),
+        is_active=bool(user_doc.get("is_active", True)),
+        created_at=user_doc.get("created_at") or datetime.utcnow(),
+    )
     return user
 
 

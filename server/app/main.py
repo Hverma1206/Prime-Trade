@@ -17,7 +17,8 @@ app = FastAPI(
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=[],
+    allow_origin_regex=".*",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -58,6 +59,20 @@ async def validation_exception_handler(_: Request, exc: RequestValidationError) 
                 "message": "Validation error",
                 "status_code": 422,
                 "details": exc.errors(),
+            },
+        },
+    )
+
+
+@app.exception_handler(Exception)
+async def unhandled_exception_handler(_: Request, exc: Exception) -> JSONResponse:
+    return JSONResponse(
+        status_code=500,
+        content={
+            "success": False,
+            "error": {
+                "message": f"Internal server error: {str(exc)}",
+                "status_code": 500,
             },
         },
     )

@@ -30,7 +30,7 @@ class UserCreate(UserBase):
 class UserResponse(UserBase):
 	model_config = ConfigDict(from_attributes=True)
 
-	id: int
+	id: str
 	role: RoleEnum
 	is_active: bool
 	created_at: datetime
@@ -54,9 +54,9 @@ class TaskUpdate(BaseModel):
 class TaskResponse(TaskBase):
 	model_config = ConfigDict(from_attributes=True)
 
-	id: int
+	id: str
 	status: TaskStatus
-	owner_id: int
+	owner_id: str
 	created_at: datetime
 	updated_at: datetime
 

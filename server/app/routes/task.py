@@ -1,3 +1,5 @@
+from datetime import datetime
+
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from motor.motor_asyncio import AsyncIOMotorDatabase
 from bson import ObjectId
@@ -32,6 +34,8 @@ async def create_task(
         "description": payload.description,
         "status": "pending",
         "owner_id": current_user.id,
+        "created_at": datetime.utcnow(),
+        "updated_at": datetime.utcnow(),
     }
     result = await db.tasks.insert_one(new_task)
     new_task["_id"] = result.inserted_id
@@ -68,8 +72,8 @@ async def list_tasks(
                 "description": task.get("description"),
                 "status": task.get("status"),
                 "owner_id": task["owner_id"],
-                "created_at": task.get("created_at"),
-                "updated_at": task.get("updated_at"),
+                "created_at": task.get("created_at") or datetime.utcnow(),
+                "updated_at": task.get("updated_at") or task.get("created_at") or datetime.utcnow(),
             }
             for task in items
         ],
@@ -92,8 +96,8 @@ async def get_task(
         "description": task.get("description"),
         "status": task.get("status"),
         "owner_id": task["owner_id"],
-        "created_at": task.get("created_at"),
-        "updated_at": task.get("updated_at"),
+        "created_at": task.get("created_at") or datetime.utcnow(),
+        "updated_at": task.get("updated_at") or task.get("created_at") or datetime.utcnow(),
     }
 
 
@@ -111,6 +115,7 @@ async def update_task(
     update_data = payload.model_dump(exclude_unset=True)
     if "title" in update_data and isinstance(update_data["title"], str):
         update_data["title"] = update_data["title"].strip()
+    update_data["updated_at"] = datetime.utcnow()
 
     await db.tasks.update_one({"_id": ObjectId(task_id)}, {"$set": update_data})
     updated_task = await db.tasks.find_one({"_id": ObjectId(task_id)})
@@ -121,8 +126,8 @@ async def update_task(
         "description": updated_task.get("description"),
         "status": updated_task.get("status"),
         "owner_id": updated_task["owner_id"],
-        "created_at": updated_task.get("created_at"),
-        "updated_at": updated_task.get("updated_at"),
+        "created_at": updated_task.get("created_at") or datetime.utcnow(),
+        "updated_at": updated_task.get("updated_at") or updated_task.get("created_at") or datetime.utcnow(),
     }
 
 

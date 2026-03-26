@@ -1,6 +1,7 @@
 import os
 from datetime import UTC, datetime, timedelta
 
+import bcrypt
 from jose import JWTError, jwt
 from passlib.context import CryptContext
 
@@ -9,10 +10,16 @@ SECRET_KEY = os.getenv("SECRET_KEY", "change-me-in-production")
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = int(os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", "60"))
 
-pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+# Use pbkdf2_sha256 for new passwords to avoid passlib+bcrypt runtime incompatibilities.
+pwd_context = CryptContext(schemes=["pbkdf2_sha256"], deprecated="auto")
 
 
 def verify_password(plain_password: str, hashed_password: str) -> bool:
+	if hashed_password.startswith("$2"):
+		try:
+			return bcrypt.checkpw(plain_password.encode("utf-8"), hashed_password.encode("utf-8"))
+		except ValueError:
+			return False
 	return pwd_context.verify(plain_password, hashed_password)
 
 

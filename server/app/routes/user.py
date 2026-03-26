@@ -1,4 +1,4 @@
-from datetime import timedelta
+from datetime import datetime, timedelta
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from fastapi.security import OAuth2PasswordRequestForm
@@ -34,6 +34,7 @@ async def register_user(payload: UserCreate, db: AsyncIOMotorDatabase = Depends(
         "hashed_password": get_password_hash(payload.password),
         "role": assigned_role.value,
         "is_active": True,
+        "created_at": datetime.utcnow(),
     }
     result = await db.users.insert_one(new_user)
     new_user["_id"] = result.inserted_id
@@ -95,7 +96,7 @@ async def list_users(
             "email": user["email"],
             "role": user["role"],
             "is_active": user["is_active"],
-            "created_at": user.get("created_at"),
+            "created_at": user.get("created_at") or datetime.utcnow(),
         }
         for user in users
     ]
