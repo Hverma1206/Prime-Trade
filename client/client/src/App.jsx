@@ -22,7 +22,7 @@ function getErrorMessage(data, fallback = 'Request failed') {
 }
 
 function App() {
-  const [apiBase, setApiBase] = useState('http://127.0.0.1:8002')
+  const apiBase = import.meta.env.VITE_API_BASE_URL 
   const [token, setToken] = useState(() => localStorage.getItem(TOKEN_KEY) || '')
   const [view, setView] = useState('login')
   const [loading, setLoading] = useState(false)
