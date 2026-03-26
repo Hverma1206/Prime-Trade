@@ -1,0 +1,49 @@
+# Environment files
+.env
+.env.*
+
+# Virtual environments
+.venv/
+.venv*/
+venv/
+env/
+
+# Python cache / bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Tooling caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.pyre/
+
+# Build / packaging
+build/
+dist/
+*.egg-info/
+.eggs/
+pip-wheel-metadata/
+
+# Test / coverage outputs
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+
+# Runtime / local data
+*.log
+logs/
+*.sqlite3
+
+# OS / editor files
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
